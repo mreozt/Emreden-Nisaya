@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nisa İçin Pembe Zambaklar</title>
+  <style>
+    :root {
+      --dark: #06040b;
+      --pink: #ff72a7;
+      --hot-pink: #c91d66;
+      --pale-pink: #ffd1e3;
+      --leaf: #3f9d62;
+      --leaf-dark: #185334;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #08060d;
+      font-family: "Trebuchet MS", sans-serif;
+      perspective: 1000px;
+    }
+
+    .night {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(255, 105, 160, 0.15), transparent 33%),
+        radial-gradient(ellipse at 50% 0%, rgba(54, 37, 80, 0.15), transparent 52%),
+        repeating-linear-gradient(220deg, transparent 0 19px, rgba(255, 255, 255, 0.018) 19px 20px, transparent 20px 23px),
+        linear-gradient(135deg, #050309, #10101c 70%, #06040b);
+    }
+
+    .stars,
+    .stars::before,
+    .stars::after {
+      position: fixed;
+      content: "";
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255, 223, 238, 0.7);
+      box-shadow:
+        8vw 12vh 2px rgba(255, 223, 238, 0.45),
+        18vw 21vh 1px rgba(255, 223, 238, 0.6),
+        30vw 9vh 2px rgba(255, 223, 238, 0.38),
+        42vw 18vh 1px rgba(255, 223, 238, 0.52),
+        55vw 8vh 2px rgba(255, 223, 238, 0.42),
+        67vw 24vh 1px rgba(255, 223, 238, 0.58),
+        79vw 13vh 2px rgba(255, 223, 238, 0.46),
+        91vw 20vh 1px rgba(255, 223, 238, 0.62),
+        14vw 35vh 1px rgba(255, 223, 238, 0.4),
+        84vw 38vh 2px rgba(255, 223, 238, 0.48);
+      animation: starGlow 4s ease-in-out infinite alternate;
+    }
+
+    .stars {
+      left: 0;
+      top: 0;
+    }
+
+    .title {
+      position: fixed;
+      top: 5.5%;
+      left: 50%;
+      z-index: 20;
+      width: 90%;
+      margin: 0;
+      transform: translateX(-50%);
+      color: #ffc1d7;
+      text-align: center;
+      font-size: clamp(20px, 3.2vw, 38px);
+      letter-spacing: 2px;
+      opacity: 0;
+      text-shadow: 0 0 16px rgba(255, 77, 148, 0.85);
+      animation: showTitle 2s ease 2.5s forwards;
+      pointer-events: none;
+    }
+
+    .garden {
+      position: fixed;
+      left: 50%;
+      bottom: -2vh;
+      z-index: 5;
+      width: min(720px, 96vw);
+      height: min(700px, 82vh);
+      transform: translateX(-50%) scale(0.88);
+      transform-origin: bottom center;
+      cursor: pointer;
+    }
+
+    .flower {
+      --lean: 0deg;
+      --stem-height: 400px;
+      --flower-delay: 0s;
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 210px;
+      height: 520px;
+      transform-origin: bottom center;
+      transform: translateX(-50%) rotate(var(--lean));
+    }
+
+    .flower.left {
+      --lean: -19deg;
+      --stem-height: 330px;
+      --flower-delay: -1s;
+      margin-left: -175px;
+    }
+
+    .flower.center {
+      --stem-height: 420px;
+      z-index: 4;
+    }
+
+    .flower.right {
+      --lean: 19deg;
+      --stem-height: 330px;
+      --flower-delay: -2s;
+      margin-left: 175px;
+    }
+
+    .flower.left-back {
+      --lean: -38deg;
+      --stem-height: 280px;
+      --flower-delay: -3s;
+      margin-left: -275px;
+      transform: translateX(-50%) rotate(var(--lean)) scale(0.82);
+    }
+
+    .flower.right-back {
+      --lean: 38deg;
+      --stem-height: 280px;
+      --flower-delay: -4s;
+      margin-left: 275px;
+      transform: translateX(-50%) rotate(var(--lean)) scale(0.82);
+    }
+
+    .stem {
+      position: absolute;
+      left: 101px;
+      bottom: 0;
+      width: 9px;
+      height: 0;
+      border-radius: 8px;
+      background: linear-gradient(to right, var(--leaf-dark), #64b56d 55%, var(--leaf-dark));
+      box-shadow: 0 0 8px rgba(74, 166, 91, 0.12);
+      transform-origin: bottom;
+      animation: growStem 2s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.5s;
+    }
+
+    .flower.left .stem,
+    .flower.left-back .stem {
+      animation-delay: 0.9s;
+    }
+
+    .flower.right .stem,
+    .flower.right-back .stem {
+      animation-delay: 1.2s;
+    }
+
+    .leaf {
+      position: absolute;
+      z-index: -1;
+      width: 58px;
+      height: 145px;
+      border-radius: 88% 8% 88% 8%;
+      background: linear-gradient(135deg, #82ca83, var(--leaf) 55%, var(--leaf-dark));
+      opacity: 0;
+      animation: openLeaf 1s ease forwards 2s;
+    }
+
+    .leaf.left {
+      left: 38px;
+      bottom: 90px;
+      transform: rotate(-42deg);
+    }
+
+    .leaf.right {
+      right: 28px;
+      bottom: 135px;
+      transform: rotate(42deg) scaleX(-1);
+    }
+
+    .leaf.top {
+      right: 34px;
+      bottom: 210px;
+      height: 115px;
+      transform: rotate(35deg) scaleX(-1);
+      animation-delay: 2.3s;
+    }
+
+    .bloom {
+      position: absolute;
+      left: 15px;
+      top: 0;
+      z-index: 8;
+      width: 180px;
+      height: 180px;
+      opacity: 0;
+      transform: scale(0.08) rotate(-12deg);
+      animation: blossom 4.2s cubic-bezier(0.16, 1, 0.3, 1) forwards 1.8s;
+    }
+
+    .flower.left .bloom,
+    .flower.left-back .bloom {
+      animation-delay: 2.5s;
+    }
+
+    .flower.right .bloom,
+    .flower.right-back .bloom {
+      animation-delay: 3.2s;
+    }
+
+    .flower.left-back .bloom {
+      animation-delay: 1.5s;
+    }
+
+    .flower.right-back .bloom {
+      animation-delay: 4s;
+    }
+
+    .flower.center .bloom {
+      animation-delay: 2.1s;
+    }
+
+    .petal {
+      position: absolute;
+      left: 69px;
+      top: 0;
+      width: 42px;
+      height: 112px;
+      border-radius: 70% 70% 42% 42% / 84% 84% 25% 25%;
+      transform-origin: 21px 118px;
+      background:
+        radial-gradient(circle at 50% 82%, rgba(255, 255, 255, 0.5) 0 2px, transparent 3px),
+        linear-gradient(to top, #ffe1ed 2%, var(--pale-pink) 20%, var(--pink) 58%, var(--hot-pink) 100%);
+      border: 1px solid rgba(255, 173, 205, 0.3);
+      box-shadow: 0 0 16px rgba(255, 82, 151, 0.25);
+    }
+
+    .petal:nth-child(1) { transform: rotate(0deg) translateY(-8px); }
+    .petal:nth-child(2) { transform: rotate(60deg) translateY(-8px); }
+    .petal:nth-child(3) { transform: rotate(120deg) translateY(-8px); }
+    .petal:nth-child(4) { transform: rotate(180deg) translateY(-8px); }
+    .petal:nth-child(5) { transform: rotate(240deg) translateY(-8px); }
+    .petal:nth-child(6) { transform: rotate(300deg) translateY(-8px); }
+
+    .petal::after {
+      content: "";
+      position: absolute;
+      left: 20px;
+      bottom: 10px;
+      width: 2px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(to top, transparent, rgba(150, 0, 70, 0.4));
+    }
+
+    .heart {
+      position: absolute;
+      left: 82px;
+      top: 88px;
+      z-index: 10;
+      width: 16px;
+      height: 16px;
+      transform: rotate(45deg);
+      background: #ff5d9b;
+      box-shadow: 0 0 14px #ff5d9b;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .heart::before { left: -8px; }
+    .heart::after { top: -8px; }
+
+    .stamen {
+      position: absolute;
+      left: 88px;
+      top: 82px;
+      z-index: 12;
+      width: 3px;
+      height: 58px;
+      border-radius: 3px;
+      background: #e8dd62;
+      transform-origin: bottom;
+    }
+
+    .stamen::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: -5px;
+      width: 11px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffbe42;
+      box-shadow: 0 0 8px #ffbe42;
+    }
+
+    .stamen.s1 { transform: rotate(-38deg); }
+    .stamen.s2 { transform: rotate(-12deg); height: 66px; }
+    .stamen.s3 { transform: rotate(14deg); height: 62px; }
+    .stamen.s4 { transform: rotate(40deg); }
+
+    .glow {
+      position: fixed;
+      z-index: 3;
+      left: var(--x);
+      bottom: -20px;
+      width: var(--s);
+      height: var(--s);
+      border-radius: 50%;
+      background: rgba(255, 196, 220, var(--o));
+      box-shadow: 0 0 12px rgba(255, 115, 169, 0.75);
+      animation: floatGlow var(--d) linear var(--delay) infinite;
+      pointer-events: none;
+    }
+
+    .note {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 30;
+      width: min(90%, 580px);
+      padding: 15px 22px;
+      border: 1px solid rgba(255, 183, 213, 0.48);
+      border-radius: 18px;
+      background: rgba(20, 9, 18, 0.92);
+      color: #ffdfed;
+      text-align: center;
+      font-size: clamp(14px, 2.2vw, 18px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      transform: translate(-50%, 30px);
+      transition: 0.45s ease;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .note.open {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @keyframes growStem {
+      to { height: var(--stem-height); }
+    }
+
+    @keyframes blossom {
+      0% {
+        opacity: 0;
+        transform: scale(0.08) rotate(-12deg);
+      }
+      18% {
+        opacity: 0.35;
+        transform: scale(0.18) rotate(-8deg);
+      }
+      55% {
+        opacity: 0.85;
+        transform: scale(0.72) rotate(-3deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes openLeaf {
+      to { opacity: 1; }
+    }
+
+    @keyframes sway {
+      from { margin-bottom: -1px; }
+      to { margin-bottom: 5px; }
+    }
+
+    @keyframes showTitle {
+      to { opacity: 1; }
+    }
+
+    @keyframes starGlow {
+      to { opacity: 0.45; }
+    }
+
+    @keyframes floatGlow {
+      0% {
+        transform: translateY(0) scale(0.4);
+        opacity: 0;
+      }
+      12% { opacity: 1; }
+      88% { opacity: 0.7; }
+      100% {
+        transform: translate3d(var(--drift), -115vh, 0) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .garden {
+        width: 620px;
+        max-width: none;
+        transform: translateX(-50%) scale(0.68);
+      }
+
+      .title {
+        top: 4%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glow { display: none; }
+      .stem,
+      .bloom,
+      .leaf,
+      .title,
+      .flower { animation-duration: 0.01s; }
+    }
+  </style>
+</head>
+<body>
+  <div class="night"></div>
+  <div class="stars"></div>
+  <h1 class="title">Nisa için pembe zambaklar açılıyor</h1>
+
+  <main class="garden" id="garden" role="button" tabindex="0"
+        aria-label="Pembe zambaklar; gizli mesajı açmak için tıklayın">
+    <div class="flower left-back">
+      <div class="stem"><div class="leaf left"></div><div class="leaf right"></div><div class="leaf top"></div></div>
+      <div class="bloom">
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="heart"></div>
+        <div class="stamen s1"></div><div class="stamen s2"></div>
+        <div class="stamen s3"></div><div class="stamen s4"></div>
+      </div>
+    </div>
+
+    <div class="flower left">
+      <div class="stem"><div class="leaf left"></div><div class="leaf right"></div><div class="leaf top"></div></div>
+      <div class="bloom">
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="heart"></div>
+        <div class="stamen s1"></div><div class="stamen s2"></div>
+        <div class="stamen s3"></div><div class="stamen s4"></div>
+      </div>
+    </div>
+
+    <div class="flower center">
+      <div class="stem"><div class="leaf left"></div><div class="leaf right"></div><div class="leaf top"></div></div>
+      <div class="bloom">
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="heart"></div>
+        <div class="stamen s1"></div><div class="stamen s2"></div>
+        <div class="stamen s3"></div><div class="stamen s4"></div>
+      </div>
+    </div>
+
+    <div class="flower right">
+      <div class="stem"><div class="leaf left"></div><div class="leaf right"></div><div class="leaf top"></div></div>
+      <div class="bloom">
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="heart"></div>
+        <div class="stamen s1"></div><div class="stamen s2"></div>
+        <div class="stamen s3"></div><div class="stamen s4"></div>
+      </div>
+    </div>
+
+    <div class="flower right-back">
+      <div class="stem"><div class="leaf left"></div><div class="leaf right"></div><div class="leaf top"></div></div>
+      <div class="bloom">
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="heart"></div>
+        <div class="stamen s1"></div><div class="stamen s2"></div>
+        <div class="stamen s3"></div><div class="stamen s4"></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="note" id="note" role="status" aria-live="polite">
+    Nisa, gülümse; seninle geçen her an çok güzel. <span aria-hidden="true">💗</span>
+  </div>
+
+  <script>
+    const garden = document.getElementById("garden");
+    const note = document.getElementById("note");
+
+    function toggleNote() {
+      note.classList.toggle("open");
+    }
+
+    garden.addEventListener("click", toggleNote);
+    garden.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleNote();
+      }
+    });
+
+    for (let i = 0; i < 34; i++) {
+      const glow = document.createElement("span");
+      glow.className = "glow";
+      glow.style.setProperty("--x", `${Math.random() * 100}%`);
+      glow.style.setProperty("--s", `${4 + Math.random() * 7}px`);
+      glow.style.setProperty("--o", `${0.35 + Math.random() * 0.5}`);
+      glow.style.setProperty("--drift", `${-90 + Math.random() * 180}px`);
+      glow.style.setProperty("--d", `${7 + Math.random() * 9}s`);
+      glow.style.setProperty("--delay", `${Math.random() * -12}s`);
+      document.body.appendChild(glow);
+    }
+  </script>
+</body>
+</html>
